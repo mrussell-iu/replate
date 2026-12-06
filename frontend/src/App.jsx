@@ -67,9 +67,9 @@ async function readResponse(response) {
 
   if (!response.ok) {
     throw new Error(
-      `HTTP ${response.status}: ${
+      
         data?.error || "Request failed."
-      }`
+      
     );
   }
 
@@ -228,7 +228,7 @@ function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
   const [authPage, setAuthPage] = useState("login");
-
+  const [showPassword, setShowPassword] = useState(false);
   const [loginForm, setLoginForm] = useState({
     ...emptyLogin
   });
@@ -468,11 +468,18 @@ function App() {
         }
       );
 
+      const registeredEmail = registration.email.trim().toLowerCase();
+
       setRegistration({ ...emptyRegistration });
+      setLoginForm({
+        email: registeredEmail,
+        password: ""
+      });
+      setShowPassword(false);
       setAuthPage("login");
 
       setMessage(
-        `${data.message || "Registration successful."} Please log in.`
+        `${data.message || "Registration successful."} Your email is pre-filled—enter your password to log in.`
       );
     } catch (err) {
       setError(err.message);
@@ -746,7 +753,7 @@ function App() {
     return (
       <main className="app">
         {header}
-
+        {feedback}
         <section>
           <h2>Welcome to Replate</h2>
 
@@ -825,7 +832,7 @@ function App() {
 
               <form onSubmit={handleRegistration}>
                 <label>
-                  Organization Name
+                  Username / Organization Name
                   <input
                     type="text"
                     name="organization_name"
@@ -833,6 +840,7 @@ function App() {
                     onChange={changeForm(setRegistration)}
                     required
                   />
+                  <small>Enter your username or your organization's name</small>
                 </label>
 
                 <label>
@@ -864,6 +872,7 @@ function App() {
                     name="address"
                     value={registration.address}
                     onChange={changeForm(setRegistration)}
+                    placeholder="e.g., 123 Main St, Indianapolis, IN"
                     required
                   />
                 </label>
@@ -875,21 +884,32 @@ function App() {
                     name="email"
                     value={registration.email}
                     onChange={changeForm(setRegistration)}
+                    placeholder="e.g., contact@organization.org"
                     required
                   />
                 </label>
 
                 <label>
                   Password
-                  <input
-                    type="password"
-                    name="password"
-                    value={registration.password}
-                    onChange={changeForm(setRegistration)}
-                    minLength={8}
-                    autoComplete="new-password"
-                    required
-                  />
+                  <div>
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      value={registration.password}
+                      onChange={changeForm(setRegistration)}
+                      minLength={8}
+                      autoComplete="new-password"
+                      placeholder="At least 8 characters"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(prev => !prev)}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                  <small>Minimum 8 characters.</small>
                 </label>
 
                 <button
@@ -905,7 +925,7 @@ function App() {
           )}
         </section>
 
-        {feedback}
+        
       </main>
     );
   }
