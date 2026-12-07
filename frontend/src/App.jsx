@@ -808,14 +808,22 @@ function App() {
 
                 <label>
                   Password
-                  <input
-                    type="password"
-                    name="password"
-                    value={loginForm.password}
-                    onChange={changeForm(setLoginForm)}
-                    autoComplete="current-password"
-                    required
-                  />
+                <div className="password-row">
+                 <input
+                   type={showPassword ? "text" : "password"}
+                   name="password"
+                  value={loginForm.password}
+                  onChange={changeForm(setLoginForm)}
+                  autoComplete="current-password"
+                   required
+                 />
+                 <button
+                type="button"
+                 onClick={() => setShowPassword(prev => !prev)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+                </div>
                 </label>
 
                 <button
