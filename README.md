@@ -69,3 +69,36 @@ npm.cmd run dev
 3. Select Post Donation.
 4. Verify that an error message appears.
 5. Verify that the invalid donation is not saved.
+
+## Backend configuration (required)
+
+Create `backend/.env` before starting the server. **`SESSION_SECRET` is required.**
+
+```
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=<your MySQL user>
+DB_PASSWORD=<your MySQL password>
+DB_NAME=replate            # use replate_test for system testing
+SESSION_SECRET=<long random string>
+PORT=3000                  # optional
+```
+
+Generate a session secret with:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Never commit `.env` or share real passwords or secrets.
+
+## Test accounts
+
+The accounts created by the seed script **cannot log in**. After starting the
+backend and frontend, open the Register tab and create:
+
+1. a fresh **donor** account, and
+2. a fresh **recipient** account (use a different organization),
+
+then log in with them. Use unique email addresses for each registration test.
+
