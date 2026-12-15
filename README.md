@@ -1,104 +1,197 @@
+
 # Replate
 
-Replate is a web application that connects foodservice businesses
-with food assistance organizations to coordinate surplus food donations.
+Replate is a food surplus donation management system connecting foodservice organizations with food assistance recipients.
 
-## Technology
+## Technology Stack
 
-- React
-- JavaScript
-- Node.js
-- Express.js
+- React and Vite
+- Node.js and Express
 - MySQL
+- Git and GitHub
+- Session-based authentication
 
-## Requirements
+## System Requirements
 
-- Node.js 24.21.0
-- npm 11.19.0
-- MySQL
+- Node.js 20.19+ or 22.12+, or a compatible newer release
+- npm
+- MySQL Server
 - Git
 - Modern web browser
 
+## Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/mrussell-iu/replate.git
+cd replate
+```
+
+Check the application version:
+
+```bash
+git rev-parse HEAD
+```
+
+Use the submitted commit when reproducing assignment results.
+
 ## Database Setup
 
-1. Start MySQL.
-2. Run `database/schema.sql`.
-3. Run `database/seed.sql`.
+1. Start MySQL Server.
+2. Open MySQL Workbench.
+3. Review and execute database/schema.sql in a local development database.
+4. Optionally execute database/seed.sql for demonstration data.
 
-## Environment Setup
+Review database scripts before executing them against an existing database.
 
-Create a local `.env` file in the backend directory.
+## Environment Configuration
 
-Example:
+The environment template is located at .env.example in the repository root.
 
+Copy the template to backend/.env and configure:
+
+```dotenv
 DB_HOST=localhost
 DB_PORT=3306
 DB_USER=root
-DB_PASSWORD=YOUR_PASSWORD
+DB_PASSWORD=YOUR_MYSQL_PASSWORD
 DB_NAME=replate
 PORT=3000
-
-Do not commit the `.env` file.
-
-## Start Backend
-
-cd backend
-npm.cmd install
-node server.js
-
-## Start Frontend
-
-cd frontend
-npm.cmd install
-npm.cmd run dev
-
-## Test the Vertical Slice
-
-1. Open the React application.
-2. Open Post a Donation.
-3. Complete the required fields.
-4. Select Post Donation.
-5. Verify that the donation appears.
-6. Refresh the page.
-7. Verify that the donation remains.
-
-## Validation Test
-
-1. Open Post a Donation.
-2. Leave a required field blank.
-3. Select Post Donation.
-4. Verify that an error message appears.
-5. Verify that the invalid donation is not saved.
-
-## Backend configuration (required)
-
-Create `backend/.env` before starting the server. **`SESSION_SECRET` is required.**
-
-```
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=<your MySQL user>
-DB_PASSWORD=<your MySQL password>
-DB_NAME=replate            # use replate_test for system testing
-SESSION_SECRET=<long random string>
-PORT=3000                  # optional
+SESSION_SECRET=YOUR_UNIQUE_RANDOM_SECRET
 ```
 
-Generate a session secret with:
+SESSION_SECRET is required and must contain at least 32 characters.
 
-```
+Generate a secret:
+
+```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Never commit `.env` or share real passwords or secrets.
+Never commit actual credentials or backend/.env.
 
-## Test accounts
+## Start the Backend
 
-The accounts created by the seed script **cannot log in**. After starting the
-backend and frontend, open the Register tab and create:
+From the repository root:
 
-1. a fresh **donor** account, and
-2. a fresh **recipient** account (use a different organization),
+```bash
+cd backend
+npm ci
+node server.js
+```
 
-then log in with them. Use unique email addresses for each registration test.
+Backend health endpoint:
 
+http://localhost:3000/api/health
+
+## Start the Frontend
+
+Open a second terminal from the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the URL displayed by Vite, normally:
+
+http://localhost:5173
+
+Windows PowerShell users may use npm.cmd instead of npm.
+
+## Test Accounts
+
+The existing seeded accounts are not suitable for authentication testing.
+
+Register fresh accounts using the application interface:
+
+- Food Donor A
+- Food Donor B
+- Recipient A
+- Recipient B
+
+Use unique test email addresses and separate organizations.
+
+Use separate browser profiles when testing simultaneous authenticated sessions.
+
+## Isolated Test Database
+
+Use a separate database named replate_test for system and regression testing.
+
+Create local copies of the existing schema and seed scripts.
+
+Review and change database-selection statements in those copies so that they target replate_test rather than replate.
+
+Execute the test-specific schema and configure backend/.env with:
+
+```dotenv
+DB_NAME=replate_test
+```
+
+Restart the backend after changing its configuration.
+
+Register fresh test accounts and create donations with future pickup dates and claim deadlines.
+
+Do not execute destructive test procedures against production or shared development data.
+
+## Core Workflow Verification
+
+1. Register and authenticate a donor.
+2. Post a valid food donation.
+3. Record the donation ID.
+4. Edit the donation quantity.
+5. Refresh and verify persistence.
+6. Authenticate as a recipient.
+7. Review the pickup schedule.
+8. Claim the same donation.
+9. Confirm pickup.
+10. Refresh and verify completed pickup history.
+11. Verify corresponding MySQL donation and claim records.
+
+## Error Handling and Authorization Testing
+
+Verify:
+
+- Duplicate-email registration rejection.
+- Invalid login rejection.
+- Invalid donation quantity rejection.
+- Unauthorized donation posting.
+- Cross-organization editing rejection.
+- Duplicate-claim prevention.
+- Repeated pickup confirmation rejection.
+- Pickup cancellation without database changes.
+- Donor history access restrictions.
+- Available-list refresh after conflicting claims.
+
+## Code Verification
+
+From the frontend directory:
+
+```bash
+npm run lint
+npm run build
+```
+
+From the repository root:
+
+```bash
+node --check backend/server.js
+node --check backend/routes/users.js
+node --check backend/routes/donations.js
+node --check backend/repositories/userRepository.js
+node --check backend/repositories/donationRepository.js
+```
+
+## Testing Evidence
+
+Record the test ID, requirement, tester, date, tested commit, expected result, actual result, and supporting evidence.
+
+Use screenshots, HTTP responses, and MySQL query results where applicable.
+
+The default backend npm test placeholder does not establish an automated backend test suite. Backend verification currently relies on documented manual API, integration, and database tests unless an executable suite is added.
+
+## Repository
+
+https://github.com/mrussell-iu/replate
